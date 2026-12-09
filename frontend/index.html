@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GitLab Knowledge Workspace</title>
+  <link rel="stylesheet" href="/workspace.css">
+  <script src="/workspace.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <a href="/">Knowledge workspace</a>
+    <span>Local · Public GitLab snapshot</span>
+  </header>
+  <main>
+    <section class="intro">
+      <h1>Search and investigate GitLab</h1>
+      <p>Find source evidence, run an incident workflow, or prepare an action draft for review.</p>
+    </section>
+    <form id="query">
+      <label for="question">Question</label>
+      <textarea id="question" required maxlength="500" rows="3" placeholder="What was affected in the Sidekiq increased error ratio incident?"></textarea>
+      <div class="settings">
+        <label>Workflow
+          <select id="workflow">
+            <option value="auto">Auto route</option><option value="search">Evidence search</option>
+            <option value="incident">Incident investigation</option><option value="onboarding">Onboarding</option>
+            <option value="architecture">Architecture</option><option value="discovery">Knowledge discovery</option>
+            <option value="summary">Summarize</option><option value="expert">Contributor finder</option>
+            <option value="compliance">Policy review</option><option value="action">Action draft</option>
+            <option value="analytics">Incident counts</option>
+          </select>
+        </label>
+        <label>Search strategy
+          <select id="strategy">
+            <option value="keyword">Keyword and identifiers</option>
+            <option value="hybrid">Hybrid</option><option value="semantic">Semantic</option>
+          </select>
+        </label>
+        <label>Project
+          <select id="project">
+            <option value="">All approved sources</option><option value="7444821">GitLab Production</option>
+            <option value="278964">GitLab Product</option>
+          </select>
+        </label>
+        <button id="submit" type="submit">Run workflow</button>
+      </div>
+    </form>
+    <div class="examples" aria-label="Example questions">
+      <button type="button" data-question="Investigate Secrets Manager outage #23353 and identify contributors">Investigate an incident</button>
+      <button type="button" data-question="How long does GitLab onboarding take?">Check onboarding guidance</button>
+      <button type="button" data-question="Count all production incidents by severity">Count incidents</button>
+    </div>
+    <p id="status" role="status" aria-live="polite"></p>
+    <div id="workspace" class="columns" hidden>
+      <section><h2>Workflow results</h2><div id="agents"></div></section>
+      <aside><h2>Verified evidence</h2><div id="evidence"></div></aside>
+    </div>
+  </main>
+</body>
+</html>

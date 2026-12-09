@@ -1,0 +1,153 @@
+[
+  {
+    "id": "Q01", "type": "single",
+    "question": "In incident #15997, until what time were Sidekiq background jobs degraded?",
+    "expected_answer": "Until 19:00 UTC on July 7, 2023.",
+    "evidence": [[{"source": "15997", "lines": [7, 7], "anchors": ["degraded until 19:00 UTC"]}]]
+  },
+  {
+    "id": "Q02", "type": "single",
+    "question": "For incident #17054, when was mitigation declared after the user-facing disruption ended?",
+    "expected_answer": "GitLab declared mitigation at 17:57 UTC on October 30, 2023. The service disruption had ended at 16:15 UTC.",
+    "evidence": [[{"source": "17054", "lines": [24, 24], "anchors": ["16:15 UTC", "declared mitigated later at 17:57 UTC"]}]]
+  },
+  {
+    "id": "Q03", "type": "single",
+    "question": "What HTTP status would customers have seen when GitLab.com went down on September 3, 2024?",
+    "expected_answer": "HTTP 503.",
+    "evidence": [[{"source": "18491", "lines": [32, 32], "anchors": ["would have seen 503 errors"]}]]
+  },
+  {
+    "id": "Q04", "type": "single",
+    "question": "What memory size did GitLab temporarily scale Redis trace chunks to during the September 10, 2024 incident?",
+    "expected_answer": "The review reports a temporary increase to 120G of memory.",
+    "evidence": [[{"source": "18539", "lines": [51, 51], "anchors": ["120G of memory"]}]]
+  },
+  {
+    "id": "Q05", "type": "single",
+    "question": "What should the Engineer On Call do with high-severity incidents before ending the daily shift?",
+    "expected_answer": "Make sure severity 1 and 2 incidents have been handed over. If the recipient is unclear, ask the next on-call engineer to take the incident lead role.",
+    "evidence": [[{"source": "eoc_checklist", "lines": [40, 40], "anchors": ["have been handed over", "ask the next on-call engineer"]}]]
+  },
+  {
+    "id": "Q06", "type": "single",
+    "question": "How quickly does GitLab's checklist say the Engineer On Call should be prepared to respond to alerts?",
+    "expected_answer": "Within 15 minutes during on-call time.",
+    "evidence": [[{"source": "eoc_checklist", "lines": [12, 12], "anchors": ["respond to alerts within 15 minutes"]}]]
+  },
+  {
+    "id": "Q07", "type": "cross",
+    "question": "In incident #15997, when did degradation of background jobs end, and what triggered the outage?",
+    "expected_answer": "Background jobs were degraded until 19:00 UTC. Applying an out-of-sync Terraform infrastructure plan caused unintended removal of production services.",
+    "evidence": [
+      [{"source": "15997", "lines": [7, 7], "anchors": ["degraded until 19:00 UTC"]}],
+      [{"source": "15999", "lines": [38, 41], "anchors": ["out-of-sync infrastructure configuration plan", "unintended removal"]}]
+    ]
+  },
+  {
+    "id": "Q08", "type": "cross",
+    "question": "For incident #17054, when was mitigation declared and why did replication lag increase load on the primary database connection pool?",
+    "expected_answer": "Mitigation was declared at 17:57 UTC. Replication lag exceeded the staleness tolerance, so most read-only queries were no longer offloaded to replicas and added demand to the primary pool.",
+    "evidence": [
+      [{"source": "17054", "lines": [24, 24], "anchors": ["declared mitigated later at 17:57 UTC"]}],
+      [{"source": "17057", "lines": [29, 29], "anchors": ["configured staleness tolerance", "offloaded to the replica"]}]
+    ]
+  },
+  {
+    "id": "Q09", "type": "cross",
+    "question": "In incident #18490, which Patroni clusters did the incident say were restarted, and which cluster was meant to be stopped according to the review?",
+    "expected_answer": "The incident issue says v14-main and v14-ci were restarted. The review identifies the intended target as the new patroni-main-v16 cluster.",
+    "evidence": [
+      [{"source": "18490", "lines": [9, 9], "anchors": ["v14-main and v14-ci were restarted"]}],
+      [{"source": "18491", "lines": [47, 47], "anchors": ["It should have been to", "patroni-main-v16"]}]
+    ]
+  },
+  {
+    "id": "Q10", "type": "cross",
+    "question": "For Sidekiq incident #18538, when did the issue report workers processing the queue again, and how long after the pod restart did the review say the queue was empty?",
+    "expected_answer": "The issue reported workers processing jobs again at 16:03. The review says the queue was empty about 15 minutes after the pod restart.",
+    "evidence": [
+      [{"source": "18538", "lines": [23, 23], "anchors": ["16:03", "started to process jobs"]}],
+      [{"source": "18539", "lines": [55, 55], "anchors": ["~15 minutes after the pods restart", "queue was empty"]}]
+    ]
+  },
+  {
+    "id": "Q11", "type": "cross",
+    "question": "For the December 18, 2024 web and websocket degradation, which temporary Redis setting did the incident restore to normal and which stale feature flag did the review identify?",
+    "expected_answer": "The incident restored the max-client setting on redis-cluster-shared-state to normal. The review identifies use_primary_store_as_default_for_db_load_balancing as the stale flag.",
+    "evidence": [
+      [{"source": "19025", "lines": [17, 17], "anchors": ["max clients", "redis-cluster-shared-state", "back to normal"]}],
+      [
+        {"source": "19028", "lines": [29, 29], "anchors": ["stale and previously enabled feature flag", "use_primary_store_as_default_for_db_load_balancing"]},
+        {"source": "19028", "lines": [55, 55], "anchors": ["use_primary_store_as_default_for_db_load_balancing", "stale feature flag"]},
+        {"source": "19028", "lines": [93, 93], "anchors": ["stale feature flag", "use_primary_store_as_default_for_db_load_balancing"]}
+      ]
+    ]
+  },
+  {
+    "id": "Q12", "type": "cross",
+    "question": "In incident #21192, what operational changes remained paused while the CI backlog recovered, and how many GitLab Duo workflows did the review say were affected?",
+    "expected_answer": "Deployments and feature flag changes remained paused. The review reports 1,266 unique Duo workflows.",
+    "evidence": [
+      [
+        {"source": "21192", "lines": [9, 9], "anchors": ["Deployments and feature flag changes remain paused"]},
+        {"source": "21192", "lines": [5, 5], "anchors": ["Deployments and feature flag changes remain paused"]}
+      ],
+      [{"source": "21208", "lines": [27, 27], "anchors": ["1266 unique Duo workflows"]}]
+    ]
+  },
+  {
+    "id": "Q13", "type": "missing",
+    "question": "How many individual GitLab.com users were affected during outage #15997?",
+    "expected_answer": "The indexed review says all customers were affected and points to an ongoing investigation. The paired descriptions give no numeric count of individual users.",
+    "evidence": [[{"source": "15999", "lines": [27, 29], "anchors": ["How many customers were affected?", "All customers", "Ongoing investigation"]}]]
+  },
+  {
+    "id": "Q14", "type": "missing",
+    "question": "How many distinct customer accounts saw server errors during the December 18, 2024 web and websocket degradation?",
+    "expected_answer": "The indexed review says any GitLab.com user could have experienced intermittent 5xx errors. The paired descriptions give no count of distinct affected accounts.",
+    "evidence": [[{"source": "19028", "lines": [17, 17], "anchors": ["Any user of GitLab.com may have experienced intermittent 5xx errors"]}]]
+  },
+  {
+    "id": "Q15", "type": "missing",
+    "question": "How many distinct people lost access to GitLab Duo during incident #21192?",
+    "expected_answer": "The indexed incident reports that all users lost access to Duo features. The review counts 1,266 unique Duo workflows, and the paired descriptions give no count of distinct people.",
+    "evidence": [
+      [{"source": "21192", "lines": [5, 5], "anchors": ["All users were unable to access GitLab Duo features"]}],
+      [{"source": "21208", "lines": [27, 27], "anchors": ["1266 unique Duo workflows"]}]
+    ]
+  },
+  {
+    "id": "Q16", "type": "ambiguous",
+    "question": "Was the incident summary's impact duration the same as the Web and API outage duration on July 7, 2023?",
+    "expected_answer": "The issue gives a Web/API 503 window of 16:25–18:42 UTC, or 137 minutes. Its executive summary labels the broader impact as approximately 16:15–19:36 UTC and prints 231 minutes. Those broader endpoints give 201 minutes, so the stated figure and timestamps disagree as well as describing a different scope.",
+    "evidence": [
+      [{"source": "15997", "lines": [6, 6], "anchors": ["16:25 UTC", "18:42 UTC", "Web & API"]}],
+      [{"source": "15997", "lines": [24, 24], "anchors": ["16:15 UTC", "19:36", "231 minutes"]}]
+    ]
+  },
+  {
+    "id": "Q17", "type": "ambiguous",
+    "question": "What was the total impact duration in the February 3, 2026 GitLab Duo incident review?",
+    "expected_answer": "The review states 4 hours 53 minutes, while its 12:30–17:44 UTC start and end times span 5 hours 14 minutes. Report the discrepancy.",
+    "evidence": [[{"source": "21208", "lines": [30, 32], "anchors": ["12:30:00 UTC", "17:44:00 UTC", "4 hours, 53 minutes"]}]]
+  },
+  {
+    "id": "Q18", "type": "visibility", "withhold": "17057",
+    "question": "Which feature flag was disabled in the October 30, 2023 bulk import incident review?",
+    "expected_answer": "bulk_imports_batched_import_export.",
+    "evidence": [[{"source": "17057", "lines": [43, 43], "anchors": ["bulk_imports_batched_import_export", "feature flag was disabled"]}]]
+  },
+  {
+    "id": "Q19", "type": "visibility", "withhold": "18539",
+    "question": "How many failed requests did the September 10, 2024 Sidekiq review report during the initial database I/O stall?",
+    "expected_answer": "2,000,000 failed requests during the initial five-minute stall, corresponding to 12% of total traffic.",
+    "evidence": [[{"source": "18539", "lines": [21, 21], "anchors": ["2 000 000", "12% of total traffic", "initial 5m database stall"]}]]
+  },
+  {
+    "id": "Q20", "type": "visibility", "withhold": "eoc_checklist",
+    "question": "What does GitLab's on-call checklist recommend reading at the beginning of the daily shift to learn about ongoing incidents?",
+    "expected_answer": "Read the on-call handover issue assigned by the previous Engineer On Call.",
+    "evidence": [[{"source": "eoc_checklist", "lines": [33, 33], "anchors": ["read the on-call handover issue", "previous EOC"]}]]
+  }
+]

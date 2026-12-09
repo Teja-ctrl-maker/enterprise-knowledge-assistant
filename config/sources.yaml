@@ -1,0 +1,25 @@
+snapshot_id: gitlab-phase-2-2026-12-09
+created_after: "2024-01-01T00:00:00Z"
+created_before: "2026-12-09T17:08:21Z"
+projects:
+  production: {id: 7444821, path: gitlab-com/gl-infra/production}
+  product: {id: 278964, path: gitlab-org/gitlab}
+limits:
+  incidents: 225
+  incident_reviews: 25
+  issues: 500
+  merge_requests: 500
+  notes: 5000
+  product_docs: 300
+  preferred_links_per_type: 25
+  closing_issue_samples: 10
+  request_urls: 450
+  response_bytes: 16777216
+  new_raw_bytes: 536870912
+  handbook_markdown_bytes: 134217728
+docs:
+  ref: dce57dee855e9575ce4ab653513eebe846fe719b
+  markdown_roots:
+    doc/development: 100
+    doc/administration: 100
+    doc/user/project: 100

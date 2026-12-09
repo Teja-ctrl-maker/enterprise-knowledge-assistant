@@ -1,0 +1,10 @@
+{
+  "execution": {"wall_seconds": 35, "maximum_tools": 8, "parallel_workers": 3},
+  "expert_weights": {
+    "relevance": 0.35,
+    "merged_contributions": 0.25,
+    "incident_involvement": 0.20,
+    "recency": 0.10,
+    "documented_ownership": 0.10
+  }
+}

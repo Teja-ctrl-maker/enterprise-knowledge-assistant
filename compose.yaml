@@ -1,0 +1,34 @@
+name: enterprise-knowledge-assistant
+
+services:
+  db:
+    image: pgvector/pgvector:pg16@sha256:e838cd233b5941791bc946b55c6bfc7daa2eaab344941e33345e734908a940d5
+    platform: linux/amd64
+    environment:
+      POSTGRES_DB: enterprise_knowledge
+      POSTGRES_USER: bootstrap_admin
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_admin_password
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256
+    ports:
+      - "127.0.0.1:55432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./database/bootstrap.sh:/docker-entrypoint-initdb.d/10-phase-4-bootstrap.sh:ro
+    secrets:
+      - postgres_admin_password
+      - postgres_app_password
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "bootstrap_admin", "-d", "enterprise_knowledge"]
+      interval: 5s
+      timeout: 3s
+      start_period: 15s
+      retries: 12
+
+secrets:
+  postgres_admin_password:
+    environment: POSTGRES_ADMIN_PASSWORD
+  postgres_app_password:
+    environment: APP_DB_PASSWORD
+
+volumes:
+  pgdata:

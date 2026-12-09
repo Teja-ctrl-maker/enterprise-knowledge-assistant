@@ -1,4 +1,5 @@
 /data/
 /.venv/
 /.env
+/models/artifacts/
 __pycache__/

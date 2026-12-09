@@ -1,0 +1,2 @@
+# Phase 1 handbook front matter parser for CPython 3.14 on Windows x64.
+PyYAML==6.0.4 --hash=sha256:1d2f08c122727c86f8303bb1dd45159ca1de1f2d68798e671ec46974e321008e

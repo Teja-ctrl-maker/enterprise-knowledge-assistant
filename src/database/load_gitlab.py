@@ -46,34 +46,43 @@ def snapshot_variables():
     }
 
 
+def connection(role, database="enterprise_knowledge"):
+    secret = {"app_user": "APP_DB_PASSWORD", "bootstrap_admin": "POSTGRES_ADMIN_PASSWORD",
+              "workflow_runtime": "WORKFLOW_DB_PASSWORD"}[role]
+    settings = dict(
+        line.split("=", 1) for line in (ROOT / ".env").read_text(encoding="utf-8").splitlines()
+        if line.strip() and not line.lstrip().startswith("#") and "=" in line
+    )
+    password = settings.get(secret, "")
+    if re.fullmatch("[0-9a-f]{64}", password) is None:
+        raise ValueError(f"Missing or invalid project-local {secret}")
+    env = {key: value for key, value in os.environ.items() if not key.upper().startswith("PG")}
+    env.update(PGPASSWORD=password, PGCLIENTENCODING="UTF8", PGCONNECT_TIMEOUT="5")
+    return f"postgresql://{role}@127.0.0.1:55432/{database}", env
+
+
+def verification_variables():
+    variables = {"migration_sha256": hash_file(ROOT / SQL["migrate"])}
+    variables.update(snapshot_variables())
+    return [f"--set={key}={value}" for key, value in variables.items()]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=SQL)
     action = parser.parse_args().action
-    role, secret = ("app_user", "APP_DB_PASSWORD") if action == "verify" else (
-        "bootstrap_admin", "POSTGRES_ADMIN_PASSWORD"
-    )
+    role = "app_user" if action == "verify" else "bootstrap_admin"
     try:
-        settings = dict(
-            line.split("=", 1) for line in (ROOT / ".env").read_text(encoding="utf-8").splitlines()
-            if line.strip() and not line.lstrip().startswith("#") and "=" in line
-        )
-        password = settings.get(secret, "")
-        if re.fullmatch("[0-9a-f]{64}", password) is None:
-            raise ValueError(f"Missing or invalid project-local {secret}")
-        variables = {"migration_sha256": hash_file(ROOT / SQL["migrate"])}
-        if action != "migrate":
-            variables.update(snapshot_variables())
+        dsn, env = connection(role)
+        variables = ([f"--set=migration_sha256={hash_file(ROOT / SQL['migrate'])}"]
+                     if action == "migrate" else verification_variables())
         result = subprocess.run(
             [
                 "psql", "-X", "--no-password", "--set=ON_ERROR_STOP=1",
-                f"--dbname=postgresql://{role}@127.0.0.1:55432/enterprise_knowledge",
-                *(f"--set={key}={value}" for key, value in variables.items()),
-                "--file", SQL[action],
+                f"--dbname={dsn}", *variables, "--file", SQL[action],
             ],
             cwd=ROOT,
-            env={**{key: value for key, value in os.environ.items() if not key.upper().startswith("PG")},
-                 "PGPASSWORD": password, "PGCLIENTENCODING": "UTF8", "PGCONNECT_TIMEOUT": "5"},
+            env=env,
         )
     except (OSError, ValueError, KeyError) as error:
         raise SystemExit(str(error)) from None

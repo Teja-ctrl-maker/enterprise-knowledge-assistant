@@ -1,0 +1,725 @@
+{
+  "archive": {
+    "bytes": 18979496,
+    "file": "data/backups/enterprise_knowledge_20261209_174700_403573.dump",
+    "sha256": "4a3190ffdbf53cb1ba7b11be3eeec398f5098322ca2db9e5e8b688c4490c131d"
+  },
+  "backup_client_series": "16.16",
+  "database_volume": "enterprise-knowledge-assistant_pgdata",
+  "fingerprints_equal_after_restart_and_restore": true,
+  "manifests": {
+    "phase_1": {
+      "file": "data/manifests/phase_1_handbook.json",
+      "sha256": "8e0467035890cca0f00109c8f7d38b369d9b557fc9bcd833d3c65d8ff82dce6e"
+    },
+    "phase_2": {
+      "file": "data/manifests/phase_2_gitlab.json",
+      "sha256": "8c569520f01f921506ee89e83fe2bb49d94137ec0416d30e60fd59643c358bac"
+    },
+    "phase_3": {
+      "file": "data/manifests/phase_3_gitlab.json",
+      "sha256": "dc0c725ddd70ecf3e16bc616304b77e0955fdc9472cd37c74de76ce9ff640baa"
+    }
+  },
+  "primary": {
+    "data": [
+      {
+        "name": "contributors",
+        "rows": 493,
+        "sha256": "9274da133f41b1627e479d45c94fb192db760161720eaa90755b4ba94732acb5",
+        "type": "table"
+      },
+      {
+        "name": "document_chunks",
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type": "table"
+      },
+      {
+        "name": "documents",
+        "rows": 4494,
+        "sha256": "b8246b5bcb443b2e416ef27d3d075f8d50252e101f156ad2aa6dca4930273e3d",
+        "type": "table"
+      },
+      {
+        "name": "entity_relationships",
+        "rows": 358,
+        "sha256": "d0b95bfa9684c598bd384f127b0b2d00e26e17ed7a9be20718e2ca0184a3dd2f",
+        "type": "table"
+      },
+      {
+        "name": "incidents",
+        "rows": 225,
+        "sha256": "7b6bfe27c35fada236180e9ec8d5d824830504ec57f331633ab30448d488dfb9",
+        "type": "table"
+      },
+      {
+        "name": "ingestion_runs",
+        "rows": 7,
+        "sha256": "3ec8f5538bab05433fc8110b60dbb36e54061b64ee0e6d855208c50568cbdf8e",
+        "type": "table"
+      },
+      {
+        "name": "issues",
+        "rows": 750,
+        "sha256": "3e97c556e0406c877bdbdfe334b56368c604fcdfaa68d267e588cb77237b3010",
+        "type": "table"
+      },
+      {
+        "name": "item_contributors",
+        "rows": 4066,
+        "sha256": "20b0b682a5fd0e8c76ba0e66ae5cd8cb0d3d0fa42a731524bf451d30ec4b03b8",
+        "type": "table"
+      },
+      {
+        "name": "item_labels",
+        "rows": 12213,
+        "sha256": "f985061508d65c5b4dcf103799a0abc96fadb555f35b8ed0ffd967e74de12c81",
+        "type": "table"
+      },
+      {
+        "name": "knowledge_items",
+        "rows": 5744,
+        "sha256": "5e8f4bf0bd3022aabcddbc663268ef586b76bdf615680d18d4d7248e509167de",
+        "type": "table"
+      },
+      {
+        "name": "labels",
+        "rows": 704,
+        "sha256": "f135a1162e3b52d5bc611bb17736b67eeeb1780a455653f9c281312ed90f722a",
+        "type": "table"
+      },
+      {
+        "name": "merge_requests",
+        "rows": 500,
+        "sha256": "c822c19ccf3b21529699ea7c1aef7c4b816c77970e06e1eef7399a2aba3d4626",
+        "type": "table"
+      },
+      {
+        "name": "notes",
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type": "table"
+      },
+      {
+        "name": "projects",
+        "rows": 2,
+        "sha256": "2c0ab15e62e1bcab95af38c6c72086e50f4eb101828b03e0688882e00ebeb06c",
+        "type": "table"
+      },
+      {
+        "name": "schema_migrations",
+        "rows": 1,
+        "sha256": "f96e80824a01b9c535d9237ffff2f603cd3da30dc5f53999a6565c93257a16e3",
+        "type": "table"
+      },
+      {
+        "name": "sources",
+        "rows": 7,
+        "sha256": "8bca7fa6a3dd201eeb1c8203c52e31da0dee6ea36961fae78c52ca905257b99f",
+        "type": "table"
+      },
+      {
+        "name": "teams",
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type": "table"
+      },
+      {
+        "name": "document_chunks_item_id_fkey",
+        "orphans": 0,
+        "type": "foreign_key"
+      },
+      {
+        "name": "documents_item_id_fkey",
+        "orphans": 0,
+        "type": "foreign_key"
+      },
+      {
+        "name": "entity_relationships_evidence_item_id_fkey",
+        "orphans": 0,
+        "type": "foreign_key"
+      },
+      {
+        "name": "entity_relationships_from_item_id_fkey",
+        "orphans": 0,
+        "type": "foreign_key"
+      },
+      {
+        "name": "entity_relationships_to_item_id_fkey",
+        "orphans": 0,
+        "type": "foreign_key"
+      },
+      {
+        "name": "incidents_issue_item_id_fkey",
+        "orphans": 0,
+        "type": "foreign_key"
+      },
+      {
+        "name": "ingestion_runs_source_id_fkey",
+        "orphans": 0,
+        "type": "foreign_key"
+      },
+      {
+        "name": "issues_author_id_fkey",
+        "orphans": 0,
+        "type": "foreign_key"
+      },
+      {
+        "name": "issues_item_id_fkey",
+        "orphans": 0,
+        "type": "foreign_key"
+      },
+      {
+        "name": "issues_project_id_fkey",
+        "orphans": 0,
+        "type": "foreign_key"
+      },
+      {
+        "name": "item_contributors_contributor_id_fkey",
+        "orphans": 0,
+        "type": "foreign_key"
+      },
+      {
+        "name": "item_contributors_evidence_item_id_fkey",
+        "orphans": 0,
+        "type": "foreign_key"
+      },
+      {
+        "name": "item_contributors_item_id_fkey",
+        "orphans": 0,
+        "type": "foreign_key"
+      },
+      {
+        "name": "item_labels_item_id_fkey",
+        "orphans": 0,
+        "type": "foreign_key"
+      },
+      {
+        "name": "item_labels_label_id_fkey",
+        "orphans": 0,
+        "type": "foreign_key"
+      },
+      {
+        "name": "knowledge_items_project_id_fkey",
+        "orphans": 0,
+        "type": "foreign_key"
+      },
+      {
+        "name": "knowledge_items_source_id_fkey",
+        "orphans": 0,
+        "type": "foreign_key"
+      },
+      {
+        "name": "labels_project_id_fkey",
+        "orphans": 0,
+        "type": "foreign_key"
+      },
+      {
+        "name": "merge_requests_author_id_fkey",
+        "orphans": 0,
+        "type": "foreign_key"
+      },
+      {
+        "name": "merge_requests_item_id_fkey",
+        "orphans": 0,
+        "type": "foreign_key"
+      },
+      {
+        "name": "merge_requests_project_id_fkey",
+        "orphans": 0,
+        "type": "foreign_key"
+      },
+      {
+        "name": "notes_author_id_fkey",
+        "orphans": 0,
+        "type": "foreign_key"
+      },
+      {
+        "name": "notes_item_id_fkey",
+        "orphans": 0,
+        "type": "foreign_key"
+      },
+      {
+        "name": "notes_parent_item_id_fkey",
+        "orphans": 0,
+        "type": "foreign_key"
+      },
+      {
+        "name": "teams_source_item_id_fkey",
+        "orphans": 0,
+        "type": "foreign_key"
+      },
+      {
+        "duplicate_source_keys": 0,
+        "fts_matches": [
+          "gitlab:7444821:issue:19373"
+        ],
+        "incident_severity": [
+          {
+            "rows": 9,
+            "severity": "CRITICAL"
+          },
+          {
+            "rows": 22,
+            "severity": "HIGH"
+          },
+          {
+            "rows": 59,
+            "severity": "LOW"
+          },
+          {
+            "rows": 130,
+            "severity": "MEDIUM"
+          },
+          {
+            "rows": 5,
+            "severity": "UNKNOWN"
+          }
+        ],
+        "issue_states": [
+          {
+            "kind": "incident",
+            "rows": 225,
+            "state": "closed"
+          },
+          {
+            "kind": "incident_review",
+            "rows": 25,
+            "state": "closed"
+          },
+          {
+            "kind": "issue",
+            "rows": 28,
+            "state": "closed"
+          },
+          {
+            "kind": "issue",
+            "rows": 472,
+            "state": "opened"
+          }
+        ],
+        "links": [
+          {
+            "relation_type": "explicit_document_link",
+            "resolved": 291,
+            "rows": 291,
+            "verification_status": "exact_url_match"
+          },
+          {
+            "relation_type": "explicit_product_reference",
+            "resolved": 45,
+            "rows": 67,
+            "verification_status": "explicit_link"
+          }
+        ],
+        "merge_request_states": {
+          "closed": 18,
+          "locked": 1,
+          "merged": 158,
+          "opened": 323
+        },
+        "notes": {
+          "bodies": 0,
+          "gitlab_reported": 9670,
+          "items_with_bodies": 0,
+          "parents_by_collected_note_count": {
+            "0": 1250
+          }
+        },
+        "type": "profile"
+      },
+      {
+        "items": {
+          "handbook": 4194,
+          "incident": 225,
+          "incident_review": 25,
+          "issue": 500,
+          "merge_request": 500,
+          "note": 0,
+          "product_docs": 300
+        },
+        "type": "source_rows"
+      },
+      {
+        "hash": "921c7b8beff65ae701407cbd6da84a3058116d03a17beac2e9edc2ce42fdbae8",
+        "key": "gitlab:278964:issue:607703",
+        "locator": {
+          "batch_sha256": "99240b062b2aa9c757830b31ce56465d20ecdf4cd4cf7049d5c4765d1dfc9f12",
+          "file": "data/raw/issues/issues_linked-099e22efa85081624c9f.jsonl",
+          "line": 2
+        },
+        "origin": "https://gitlab.com/gitlab-org/gitlab/-/work_items/607703",
+        "type": "sample",
+        "url": "https://gitlab.com/gitlab-org/gitlab/-/work_items/607703",
+        "version": "2026-11-13T07:51:51.594000Z"
+      },
+      {
+        "hash": "33c878c4b2fa35106f0476d99246dc8518be373c669a92995e7ed5a65a0a7866",
+        "key": "gitlab:278964:merge_request:247205",
+        "locator": {
+          "batch_sha256": "8f5c11ac5cda88567cc382e7548ec7f51490ed37f2280108986c7af9488c960d",
+          "file": "data/raw/merge_requests/merge_requests_linked-8ddcd25719cece9f22c0.jsonl",
+          "line": 2
+        },
+        "origin": "https://gitlab.com/gitlab-org/gitlab/-/merge_requests/247205",
+        "type": "sample",
+        "url": "https://gitlab.com/gitlab-org/gitlab/-/merge_requests/247205",
+        "version": "2026-08-26T09:13:21.266000Z"
+      },
+      {
+        "hash": "bb36b2a0274a6829825a0b261a2f79b7b3b1507dd7d16124a2f250dbb98d6320",
+        "key": "gitlab:7444821:issue:19373",
+        "locator": {
+          "batch_sha256": "5d890176862bd03231f94ff40f1526848c395429a26b43d54f28e05f4c3ca545",
+          "file": "data/raw/incidents/incidents-fe6ed2791e90533fbf20.jsonl",
+          "line": 5
+        },
+        "origin": "https://gitlab.com/gitlab-com/gl-infra/production/-/issues/19373",
+        "type": "sample",
+        "url": "https://gitlab.com/gitlab-com/gl-infra/production/-/issues/19373",
+        "version": "2025-03-14T17:26:01.018000Z"
+      },
+      {
+        "hash": "e1805a61fee15ade21d587840a45997fe2d62ef11710026202a83c4f65c66526",
+        "key": "gitlab:7444821:issue:23353",
+        "locator": {
+          "batch_sha256": "cdf237da9abecc1154d978ae4991eedbe46484f39a59fcd34658add31490c4f1",
+          "file": "data/raw/incidents/incident_reviews-cf576912d0aa2b364aa6.jsonl",
+          "line": 2
+        },
+        "origin": "https://gitlab.com/gitlab-com/gl-infra/production/-/work_items/23353",
+        "type": "sample",
+        "url": "https://gitlab.com/gitlab-com/gl-infra/production/-/work_items/23353",
+        "version": "2026-10-28T09:30:27.571000Z"
+      },
+      {
+        "hash": "7a407bbeccdd7f4518fbc2fc5cb40e68e790e0831829ee675ec039f43d1ed951",
+        "key": "gitlab:handbook:content/handbook/about/handbook-usage.md",
+        "locator": {
+          "file": "data/raw/handbook/content/handbook/about/handbook-usage.md",
+          "line": 1
+        },
+        "origin": "https://gitlab.com/gitlab-com/content-sites/handbook/-/blob/9ace3bdcc0443d33122a7fe10049c1d4306aceb7/content/handbook/about/handbook-usage.md",
+        "type": "sample",
+        "url": "https://handbook.gitlab.com/handbook/about/handbook-usage/",
+        "version": "9ace3bdcc0443d33122a7fe10049c1d4306aceb7"
+      },
+      {
+        "hash": "a16a9cf8464099b15ef082779a8fdd9eb6a23b8a79dab6cdcf980323032337f1",
+        "key": "gitlab:product_docs:doc/development/_index.md",
+        "locator": {
+          "batch_sha256": "371cbcbc716a0180e1a37aa1c6a70f8ac559c4f01f453b0854d93b501cdc8334",
+          "file": "data/raw/product_docs/product_docs-c2da8cccc42d3b9bd986.jsonl",
+          "line": 2
+        },
+        "origin": "https://gitlab.com/gitlab-org/gitlab/-/blob/dce57dee855e9575ce4ab653513eebe846fe719b/doc/development/_index.md",
+        "type": "sample",
+        "url": "https://docs.gitlab.com/development/",
+        "version": "dce57dee855e9575ce4ab653513eebe846fe719b"
+      }
+    ],
+    "server": {
+      "database": "enterprise_knowledge",
+      "started_utc": "2026-12-09T17:47:04.320391+00:00",
+      "type": "server",
+      "vector": "1.0.0",
+      "vector_distance": 1,
+      "version": "16.16 (Debian 16.16-1.pgdg13+1)"
+    }
+  },
+  "primary_started_before_utc": "2026-12-09T17:45:31.243467+00:00",
+  "primary_unchanged_by_restore": true,
+  "read_only_application_checks_passed_on_both_databases": true,
+  "restore_server": {
+    "database": "enterprise_knowledge_restore_20261209_174700_403573",
+    "started_utc": "2026-12-09T17:47:04.320391+00:00",
+    "type": "server",
+    "vector": "1.0.0",
+    "vector_distance": 1,
+    "version": "16.16 (Debian 16.16-1.pgdg13+1)"
+  },
+  "same_snapshot_retry_unchanged": true,
+  "schema_version": 1,
+  "smoke_tests": {
+    "ingestion_passed": 5,
+    "normalization_passed": 6,
+    "phase_3_outputs_checked": 7,
+    "phase_3_raw_inputs_checked": 4584
+  },
+  "source_verification": {
+    "collection": {
+      "incident_reviews": {
+        "accepted": 25,
+        "duplicate": 0,
+        "http_200": 1,
+        "ineligible": 0,
+        "outside_cap": 25
+      },
+      "incidents": {
+        "accepted": 225,
+        "duplicate": 0,
+        "http_200": 5,
+        "ineligible": 0,
+        "outside_cap": 25
+      },
+      "issues": {
+        "accepted": 481,
+        "duplicate": 0,
+        "http_200": 10,
+        "ineligible": 0,
+        "outside_cap": 19
+      },
+      "issues_linked": {
+        "accepted": 19,
+        "http_200": 19,
+        "http_404": 6
+      },
+      "merge_requests": {
+        "accepted": 475,
+        "duplicate": 0,
+        "http_200": 10,
+        "ineligible": 0,
+        "outside_cap": 25
+      },
+      "merge_requests_linked": {
+        "accepted": 25,
+        "http_200": 25
+      },
+      "mr_closing_issues": {
+        "accepted": 0,
+        "http_200": 10,
+        "ineligible": 0,
+        "outside_cap": 0
+      },
+      "product_doc_tree": {
+        "accepted": 300,
+        "duplicate": 0,
+        "http_200": 8,
+        "ineligible": 422,
+        "outside_cap": 78
+      },
+      "product_docs": {
+        "accepted": 300,
+        "http_200": 300
+      }
+    },
+    "direct_links_matched_raw_description_line": 67,
+    "document_links_matched_normalized_urls": 291,
+    "duplicate_nonempty_content_bodies": 105,
+    "gap_checks": [
+      {
+        "evidence": "Phase 1",
+        "http_status": 401,
+        "phase_6_http_status": 401,
+        "request": "GET /projects/7444821/labels?search=severity",
+        "returned_records": null,
+        "source": "production label catalog",
+        "status": "unavailable_on_anonymous_route"
+      },
+      {
+        "evidence": "Phase 1",
+        "http_status": 401,
+        "phase_6_http_status": 401,
+        "request": "GET /projects/7444821/issues/20942/notes",
+        "returned_records": null,
+        "source": "production review notes",
+        "status": "unavailable_on_anonymous_route"
+      },
+      {
+        "evidence": "Phase 1",
+        "http_status": 401,
+        "phase_6_http_status": 401,
+        "request": "GET /projects/7444821/issues/20942/links",
+        "returned_records": null,
+        "source": "production structured issue links",
+        "status": "unavailable_on_anonymous_route"
+      },
+      {
+        "evidence": "Phase 2 preflight",
+        "http_status": 401,
+        "phase_6_http_status": 401,
+        "request": "GET /projects/278964/issues/646034/notes?activity_filter=only_comments&per_page=5",
+        "returned_records": null,
+        "source": "product issue notes",
+        "status": "unavailable_on_anonymous_route"
+      },
+      {
+        "evidence": "Phase 1",
+        "http_status": 401,
+        "phase_6_http_status": 401,
+        "request": "GET /projects/278964/merge_requests/279644/notes",
+        "returned_records": null,
+        "source": "product merge request notes",
+        "status": "unavailable_on_anonymous_route"
+      },
+      {
+        "evidence": "Phase 1",
+        "http_status": 401,
+        "phase_6_http_status": 401,
+        "request": "GET /projects/278964/merge_requests/279644/discussions",
+        "returned_records": null,
+        "source": "product merge request discussions",
+        "status": "unavailable_on_anonymous_route"
+      },
+      {
+        "evidence": "Phase 1",
+        "http_status": 404,
+        "phase_6_http_status": 404,
+        "request": "GET /projects/7444821/issues/20939",
+        "returned_records": null,
+        "source": "production item #20939",
+        "status": "unavailable_on_anonymous_route"
+      }
+    ],
+    "handbook_selected": 4194,
+    "native_incidents_matched_raw_ids": 225,
+    "normalization": {
+      "handbook": {
+        "duplicate_ids": 0,
+        "input_records": 4194,
+        "rejected": 0
+      },
+      "incident_reviews": {
+        "duplicate_ids": 0,
+        "input_records": 25,
+        "rejected": 0
+      },
+      "incidents": {
+        "duplicate_ids": 0,
+        "input_records": 225,
+        "rejected": 0
+      },
+      "issues": {
+        "duplicate_ids": 0,
+        "input_records": 500,
+        "rejected": 0
+      },
+      "merge_requests": {
+        "duplicate_ids": 0,
+        "input_records": 500,
+        "rejected": 0
+      },
+      "notes": {
+        "duplicate_ids": 0,
+        "input_records": 0,
+        "rejected": 0
+      },
+      "product_docs": {
+        "duplicate_ids": 0,
+        "input_records": 300,
+        "rejected": 0
+      }
+    },
+    "quarantine_dispositions": {
+      "redacted": 43
+    },
+    "relationship_rows_matched": 358,
+    "samples": [
+      {
+        "api": "https://gitlab.com/api/v4/projects/gitlab-com%2Fcontent-sites%2Fhandbook/repository/files/content%2Fhandbook%2Fabout%2Fhandbook-usage.md?ref=9ace3bdcc0443d33122a7fe10049c1d4306aceb7",
+        "http": 200,
+        "key": "gitlab:handbook:content/handbook/about/handbook-usage.md",
+        "kind": "handbook",
+        "live_matches": true,
+        "locator": {
+          "file": "data/raw/handbook/content/handbook/about/handbook-usage.md",
+          "line": 1
+        },
+        "normalized_sha256": "7a407bbeccdd7f4518fbc2fc5cb40e68e790e0831829ee675ec039f43d1ed951",
+        "original_file_sha256": "3c7aee08de037cd8d2ed51d7825fac01730facd520607de4d1b7223ba33ffb3b",
+        "url": "https://handbook.gitlab.com/handbook/about/handbook-usage/",
+        "version": "9ace3bdcc0443d33122a7fe10049c1d4306aceb7"
+      },
+      {
+        "api": "https://gitlab.com/api/v4/projects/278964/repository/files/doc%2Fdevelopment%2F_index.md?ref=dce57dee855e9575ce4ab653513eebe846fe719b",
+        "http": 200,
+        "key": "gitlab:product_docs:doc/development/_index.md",
+        "kind": "product_docs",
+        "live_matches": true,
+        "locator": {
+          "batch_sha256": "371cbcbc716a0180e1a37aa1c6a70f8ac559c4f01f453b0854d93b501cdc8334",
+          "file": "data/raw/product_docs/product_docs-c2da8cccc42d3b9bd986.jsonl",
+          "line": 2
+        },
+        "normalized_sha256": "a16a9cf8464099b15ef082779a8fdd9eb6a23b8a79dab6cdcf980323032337f1",
+        "original_file_sha256": "ea8967bbdad0b7dcacf8006bea09be08acfb135cbe86046899c9894ffb487106",
+        "url": "https://docs.gitlab.com/development/",
+        "version": "dce57dee855e9575ce4ab653513eebe846fe719b"
+      },
+      {
+        "api": "https://gitlab.com/api/v4/projects/7444821/issues/19373",
+        "changed_fields": [],
+        "http": 200,
+        "key": "gitlab:7444821:issue:19373",
+        "kind": "incident",
+        "live_matches": true,
+        "locator": {
+          "batch_sha256": "5d890176862bd03231f94ff40f1526848c395429a26b43d54f28e05f4c3ca545",
+          "file": "data/raw/incidents/incidents-fe6ed2791e90533fbf20.jsonl",
+          "line": 5
+        },
+        "matched_api_fields": 9,
+        "normalized_sha256": "bb36b2a0274a6829825a0b261a2f79b7b3b1507dd7d16124a2f250dbb98d6320",
+        "url": "https://gitlab.com/gitlab-com/gl-infra/production/-/issues/19373",
+        "version": "2025-03-14T17:26:01.018000Z"
+      },
+      {
+        "api": "https://gitlab.com/api/v4/projects/7444821/issues/23353",
+        "changed_fields": [],
+        "http": 200,
+        "key": "gitlab:7444821:issue:23353",
+        "kind": "incident_review",
+        "live_matches": true,
+        "locator": {
+          "batch_sha256": "cdf237da9abecc1154d978ae4991eedbe46484f39a59fcd34658add31490c4f1",
+          "file": "data/raw/incidents/incident_reviews-cf576912d0aa2b364aa6.jsonl",
+          "line": 2
+        },
+        "matched_api_fields": 9,
+        "normalized_sha256": "e1805a61fee15ade21d587840a45997fe2d62ef11710026202a83c4f65c66526",
+        "url": "https://gitlab.com/gitlab-com/gl-infra/production/-/work_items/23353",
+        "version": "2026-10-28T09:30:27.571000Z"
+      },
+      {
+        "api": "https://gitlab.com/api/v4/projects/278964/issues/607703",
+        "changed_fields": [],
+        "http": 200,
+        "key": "gitlab:278964:issue:607703",
+        "kind": "issue",
+        "live_matches": true,
+        "locator": {
+          "batch_sha256": "99240b062b2aa9c757830b31ce56465d20ecdf4cd4cf7049d5c4765d1dfc9f12",
+          "file": "data/raw/issues/issues_linked-099e22efa85081624c9f.jsonl",
+          "line": 2
+        },
+        "matched_api_fields": 9,
+        "normalized_sha256": "921c7b8beff65ae701407cbd6da84a3058116d03a17beac2e9edc2ce42fdbae8",
+        "url": "https://gitlab.com/gitlab-org/gitlab/-/work_items/607703",
+        "version": "2026-11-13T07:51:51.594000Z"
+      },
+      {
+        "api": "https://gitlab.com/api/v4/projects/278964/merge_requests/247205",
+        "changed_fields": [],
+        "http": 200,
+        "key": "gitlab:278964:merge_request:247205",
+        "kind": "merge_request",
+        "live_matches": true,
+        "locator": {
+          "batch_sha256": "8f5c11ac5cda88567cc382e7548ec7f51490ed37f2280108986c7af9488c960d",
+          "file": "data/raw/merge_requests/merge_requests_linked-8ddcd25719cece9f22c0.jsonl",
+          "line": 2
+        },
+        "matched_api_fields": 9,
+        "normalized_sha256": "33c878c4b2fa35106f0476d99246dc8518be373c669a92995e7ed5a65a0a7866",
+        "url": "https://gitlab.com/gitlab-org/gitlab/-/merge_requests/247205",
+        "version": "2026-08-26T09:13:21.266000Z"
+      }
+    ]
+  },
+  "timings_seconds": {
+    "backup": 2.87,
+    "restart_to_healthy": 6.43,
+    "restore_transaction": 11.6
+  }
+}
