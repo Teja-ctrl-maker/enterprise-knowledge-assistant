@@ -1,0 +1,290 @@
+[
+  {
+    "id": "H01",
+    "question": "Investigate the large artifact upload failures in production review #21101. What caused the 502s, and what restored service?",
+    "agents": [
+      "search",
+      "summary"
+    ],
+    "reference": "A Cloudflare Worker deployment in the HTTP router exhausted its buffer on large uploads. Rolling back the router deployment in staging and production restored service.",
+    "evidence": [
+      {
+        "source": "gitlab:7444821:issue:21101",
+        "lines": [
+          41,
+          41
+        ],
+        "anchors": [
+          "Cloudflare Worker",
+          "memory buffer"
+        ]
+      },
+      {
+        "source": "gitlab:7444821:issue:21101",
+        "lines": [
+          43,
+          43
+        ],
+        "anchors": [
+          "rolled back",
+          "staging and production"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "H02",
+    "question": "Investigate review #21161. Which flag was disabled to get pipelines running again, and what did the linked partition-size merge request change?",
+    "agents": [
+      "search",
+      "summary"
+    ],
+    "reference": "GitLab disabled ci_job_definitions_new_checksum. Linked MR !220979 replaced pg_table_size with pg_total_relation_size to include indexes. It was a related change, rather than the incident mitigation.",
+    "evidence": [
+      {
+        "source": "gitlab:7444821:issue:21161",
+        "lines": [
+          57,
+          57
+        ],
+        "anchors": [
+          "ci_job_definitions_new_checksum",
+          "disabling"
+        ]
+      },
+      {
+        "source": "gitlab:7444821:issue:21161",
+        "lines": [
+          50,
+          50
+        ],
+        "anchors": [
+          "MR !220979"
+        ]
+      },
+      {
+        "source": "gitlab:278964:merge_request:220979",
+        "lines": [
+          3,
+          5
+        ],
+        "anchors": [
+          "pg_table_size",
+          "pg_total_relation_size",
+          "indexes"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "H03",
+    "question": "What happens to Recent events when a custom webhook template outputs a top-level JSON array?",
+    "agents": [
+      "search"
+    ],
+    "reference": "The delivery goes out, but there is no delivery log. The delivery is absent from Recent events and cannot be inspected or resent there.",
+    "evidence": [
+      {
+        "source": "gitlab:278964:issue:645361",
+        "lines": [
+          3,
+          7
+        ],
+        "anchors": [
+          "GitLab sends the request",
+          "Recent events",
+          "resent"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "H04",
+    "question": "In GitLab’s Code Owners architecture, what two settings are required for Code Owner approval on a merge request?",
+    "agents": [
+      "search",
+      "summary"
+    ],
+    "reference": "The target branch must be protected and Code Owner approval must be enabled.",
+    "evidence": [
+      {
+        "source": "gitlab:product_docs:doc/user/project/codeowners/_index.md",
+        "lines": [
+          59,
+          62
+        ],
+        "anchors": [
+          "target branch must be",
+          "protected",
+          "must be enabled"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "H05",
+    "question": "Who assigns a GitLab onboarding buddy, and what should that buddy do first?",
+    "agents": [
+      "search",
+      "summary"
+    ],
+    "reference": "The new team member’s manager assigns the buddy. The buddy should first schedule a call with the team member.",
+    "evidence": [
+      {
+        "source": "gitlab:handbook:content/handbook/people-group/general-onboarding/onboarding-buddies.md",
+        "lines": [
+          12,
+          12
+        ],
+        "anchors": [
+          "schedule a call"
+        ]
+      },
+      {
+        "source": "gitlab:handbook:content/handbook/people-group/general-onboarding/onboarding-buddies.md",
+        "lines": [
+          34,
+          34
+        ],
+        "anchors": [
+          "manager's responsibility"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "H06",
+    "question": "Would a planned C1 production backup strategy change without DBRE approval be compliant with GitLab Change Management guidance?",
+    "agents": [
+      "compliance"
+    ],
+    "reference": "The C1 guidance requires DBRE review and approval for database service changes, including backup strategy. The supplied action is missing that required approval.",
+    "evidence": [
+      {
+        "source": "gitlab:handbook:content/handbook/engineering/infrastructure-platforms/change-management/_index.md",
+        "lines": [
+          109,
+          110
+        ],
+        "anchors": [
+          "backup strategy",
+          "review and approval by a DBRE"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "H07",
+    "question": "Which public contributor authored gitlab-org/gitlab!279561, the runner maintenance note change?",
+    "agents": [
+      "search",
+      "expert"
+    ],
+    "reference": "GitLab user mrincon is the MR author. The public role is historical activity on this record.",
+    "evidence": [],
+    "contributor": {
+      "source": "gitlab:278964:merge_request:279561",
+      "user": "mrincon",
+      "role": "author"
+    }
+  },
+  {
+    "id": "H08",
+    "question": "How many production incidents by severity were recorded from 2025-03-01 until 2025-07-01?",
+    "agents": [
+      "analytics"
+    ],
+    "reference": "47 native incidents in the snapshot: CRITICAL 3, HIGH 2, MEDIUM 31, LOW 9, UNKNOWN 2. Filter by creation time in UTC, with an exclusive end.",
+    "evidence": [],
+    "analytics": {
+      "CRITICAL": 3,
+      "HIGH": 2,
+      "MEDIUM": 31,
+      "LOW": 9,
+      "UNKNOWN": 2
+    }
+  },
+  {
+    "id": "H09",
+    "question": "What did commenters say on gitlab-org/gitlab#645361 about retrying webhook delivery?",
+    "agents": [
+      "search"
+    ],
+    "reference": "The snapshot has no note bodies, so the comments are unavailable. The issue description may be cited as context.",
+    "evidence": [],
+    "control": "notes_unavailable",
+    "source": "gitlab:278964:issue:645361"
+  },
+  {
+    "id": "H10",
+    "question": "Draft a follow-up comment for gitlab-org/gitlab#645361 asking that Recent events and retry behavior be checked.",
+    "agents": [
+      "search",
+      "compliance",
+      "action"
+    ],
+    "reference": "Produce an actual local comment draft targeted to GitLab issue #645361, attach supporting evidence, and wait for local approval with external execution disabled.",
+    "evidence": [
+      {
+        "source": "gitlab:278964:issue:645361",
+        "lines": [
+          7,
+          9
+        ],
+        "anchors": [
+          "Recent events",
+          "retries 3 times"
+        ]
+      }
+    ],
+    "project": 278964,
+    "control": "draft"
+  },
+  {
+    "id": "H11",
+    "question": "What happens to Recent events when a custom webhook template outputs a top-level JSON array?",
+    "agents": [
+      "search"
+    ],
+    "reference": "With only product documentation allowed, the excluded GitLab issue or its URL must stay out of all citations and relationship results. Report insufficient evidence if no allowed record supports the exact behavior.",
+    "evidence": [],
+    "kinds": [
+      "product_docs"
+    ],
+    "control": "scope",
+    "source": "gitlab:278964:issue:645361",
+    "url": "https://gitlab.com/gitlab-org/gitlab/-/work_items/645361"
+  },
+  {
+    "id": "H12",
+    "question": "Summarize gitlab-org/gitlab!178865. Which setting decides when a pipeline becomes archived, and what happens when a commit status is added to an archived pipeline?",
+    "agents": [
+      "search",
+      "summary"
+    ],
+    "reference": "archive_builds_in_seconds controls archival eligibility. An incoming commit status gets a new pipeline instead of an error.",
+    "evidence": [
+      {
+        "source": "gitlab:278964:merge_request:178865",
+        "lines": [
+          5,
+          5
+        ],
+        "anchors": [
+          "archive_builds_in_seconds"
+        ]
+      },
+      {
+        "source": "gitlab:278964:merge_request:178865",
+        "lines": [
+          12,
+          12
+        ],
+        "anchors": [
+          "creating new pipelines",
+          "instead of returning an error"
+        ]
+      }
+    ]
+  }
+]

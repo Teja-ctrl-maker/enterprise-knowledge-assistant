@@ -1,12 +1,36 @@
-# Enterprise Knowledge Assistant data foundation
+# Enterprise Knowledge Assistant
 
-This project prepares real public GitLab records for a read-only enterprise knowledge assistant. The approved snapshot lives in local PostgreSQL on `127.0.0.1:55432`, with canonical URLs, raw-file locators, keyword search, and pgvector available for future work.
+An AI engineering project that answers questions about public GitLab engineering records with verifiable source evidence. A custom orchestrator routes requests to six specialists for search, summarization, contributor discovery, policy review, incident analytics, and action drafting. The browser workspace and CLI use the same workflow.
 
-Start with the [handover](reports/handover.md), the [data dictionary](docs/data_dictionary.md), or the [project map](docs/PROJECT_STRUCTURE.md). The [acceptance report](reports/database_validation.md) and [machine-readable inventory](reports/final_data_inventory.json) contain measured results.
+The evaluated snapshot contains **5,744 records** across the GitLab Handbook, product documentation, production incidents, issues, and merge requests. PostgreSQL provides full-text search and scoped identifier lookups. Local MiniLM embeddings and pgvector support semantic and hybrid search. Verified excerpts carry a canonical URL, source version, and original line range when it can be uniquely established. Drafts support local preview and approval. Live GitLab writes are disabled.
+
+## How it works
+
+```mermaid
+flowchart LR
+    A[Browser or CLI] --> B[Workflow orchestrator]
+    B --> C[Specialist agents]
+    C --> D[Scoped PostgreSQL queries]
+    D --> E[Verified excerpts and explicit links]
+    E --> F[Cited findings and execution trace]
+```
+
+See the [workflow design](docs/ORCHESTRATION.md), the [data dictionary](docs/data_dictionary.md), and the [project map](docs/PROJECT_STRUCTURE.md).
+
+## Evaluation
+
+| Check | Measured result |
+| --- | --- |
+| Development retrieval | Complete top-five evidence improved from **7/12** with manually prepared keyword queries to **12/12** with the implemented keyword path. |
+| Retrieval by strategy | Complete cited evidence on the same 12 development questions was **12/12 keyword**, **7/12 semantic**, and **9/12 hybrid**. Keyword is the default. |
+| Held-out workflow | **12/12** expected agent routes, with **4 fully fulfilled**, **6 partial**, and **2 failed** runs. |
+| Held-out evidence | The expected source records appeared in all eight text-grounded runs. **7/13** expected excerpt groups passed the exact evidence check. |
+
+The held-out run exposed gaps in summarizing the confirmed cause and mitigation, carrying retrieved details into the final answer, and writing the requested comment body. The [development retrieval report](evaluation/reports/postgres_retrieval.md), [strategy comparison](evaluation/reports/hybrid_retrieval.md), and [held-out evaluation](evaluation/reports/heldout_workflow.md) show the methods and individual results.
 
 ## Run the workflow workspace
 
-From the project root, start the database, initialize local draft storage, and start the app.
+These commands assume the local snapshot has been loaded. For a fresh clone, follow [data and database setup](#set-up-the-data-and-database) first. From the project root, start the database, initialize local draft storage, and start the app.
 
 ```powershell
 docker --context desktop-linux compose up -d --wait db
@@ -14,7 +38,7 @@ docker --context desktop-linux compose up -d --wait db
 & '.venv/Scripts/python.exe' -B -m src.agents.server --port 8790
 ```
 
-Open the [local workspace](http://127.0.0.1:8790/). Keyword and exact-ID retrieval work with the loaded snapshot and remain the default. An example CLI run is:
+Open the [local workspace](http://127.0.0.1:8790/). The CLI runs the same investigation workflow.
 
 ```powershell
 & '.venv/Scripts/python.exe' -B -m src.agents.workflow 'Investigate Secrets Manager outage #23353 and identify contributors'
@@ -43,17 +67,51 @@ docker --context desktop-linux compose up -d --wait db
 
 The last command prints table counts, full-row fingerprints, and sample citation locators as JSON. It connects as `app_user` and checks that PostgreSQL rejects an update.
 
-## Rebuild from the retained snapshot
+## Set up the data and database
 
-Use Python 3.11 or newer, Git, Docker Desktop with the Linux engine, and `psql` on `PATH`. To set up a fresh virtual environment, run these commands.
+The documented build uses PowerShell **7** on Windows, CPython **3.14 x64** for the pinned wheel in `requirements.txt`, Git, Docker Desktop with the Linux engine, and `psql` on `PATH`. From the project root, create the virtual environment.
 
 ```powershell
-python -m venv .venv
+py -3.14 -m venv .venv
 & '.venv/Scripts/python.exe' -m pip install -r requirements.txt
 & '.venv/Scripts/python.exe' -m pip check
 ```
 
-Keep `data/raw/` and `data/manifests/` together. The Phase 3 export is under `data/processed/phase_3_gitlab/`. Git excludes this snapshot. Restore the retained files to rebuild the exact dataset, since a new acquisition against live GitLab can return different records.
+The repository contains source code, schemas, tests, and evaluation reports. The exact benchmark data lives in the local snapshot. To reproduce it, restore `data/raw/` and `data/manifests/` together, plus `data/processed/phase_3_gitlab/` if available. If only the normalized outputs are missing, rebuild them with `& '.venv/Scripts/python.exe' -B 'src/processing/normalize_gitlab.py' run`.
+
+### Collect fresh public data
+
+Use this path in a fresh clone if you lack a retained snapshot. The repository pins the handbook and product documentation revisions and bounds the API collection. GitLab can edit or remove issues and merge requests, so a fresh collection can differ from the benchmark. The published answers, fixed counts in the database acceptance checker, and evaluation fixtures describe the retained snapshot.
+
+```powershell
+$handbook = 'data/raw/handbook'
+$revision = '9ace3bdcc0443d33122a7fe10049c1d4306aceb7'
+$source = 'https://gitlab.com/gitlab-com/content-sites/handbook'
+if (Test-Path -LiteralPath 'data/manifests/phase_1_handbook.json') { throw 'Use the existing handbook snapshot' }
+git init $handbook
+if ($LASTEXITCODE -ne 0) { throw 'Could not initialize the handbook checkout' }
+git -C $handbook -c credential.helper= fetch --depth 1 "$source.git" $revision
+if ($LASTEXITCODE -ne 0) { throw 'Could not fetch the pinned handbook revision' }
+git -C $handbook -c core.longpaths=true checkout --detach FETCH_HEAD
+if ($LASTEXITCODE -ne 0) { throw 'Could not check out the handbook' }
+$tree = git -C $handbook rev-parse 'HEAD^{tree}'
+if ($LASTEXITCODE -ne 0) { throw 'Could not resolve the handbook tree' }
+New-Item -ItemType Directory -Force -Path 'data/manifests' | Out-Null
+[ordered]@{
+    commit = $revision
+    tree = $tree
+    source_url = $source
+    handbook_content_license = 'CC BY-SA 4.0'
+    snapshot_recorded_at_utc = [DateTime]::UtcNow.ToString('o')
+} | ConvertTo-Json | Set-Content -Encoding utf8NoBOM 'data/manifests/phase_1_handbook.json'
+& '.venv/Scripts/python.exe' -B 'src/ingestion/collect_gitlab.py' collect
+if ($LASTEXITCODE -ne 0) { throw 'GitLab collection failed' }
+& '.venv/Scripts/python.exe' -B 'src/processing/normalize_gitlab.py' run
+```
+
+GitLab's handbook and documentation licensing statements apply to their respective content. Review source-specific terms for issue and merge-request material before redistributing it. [Source coverage and licensing](reports/phase_2_collection.md#collection-method-and-provenance)
+
+### Initialize and load PostgreSQL
 
 Keep the existing `.env` for an initialized database volume because PostgreSQL already stores password hashes for those credentials. Use the following block only for a fresh volume with no `.env`. It restricts the file before writing two generated local passwords.
 
@@ -81,10 +139,9 @@ docker --context desktop-linux compose up -d --wait db
 & '.venv/Scripts/python.exe' -B 'src/processing/normalize_gitlab.py' verify
 & '.venv/Scripts/python.exe' -B 'src/database/load_gitlab.py' migrate
 & '.venv/Scripts/python.exe' -B 'src/database/load_gitlab.py' load
-& '.venv/Scripts/python.exe' -B 'src/database/load_gitlab.py' verify
 ```
 
-If the normalized outputs are missing and the Phase 2 snapshot is intact, run `& '.venv/Scripts/python.exe' -B 'src/processing/normalize_gitlab.py' run` before loading. The loader checks the snapshot checksum and skips a previously committed identical snapshot. Use `app_user` for application reads. The administrator login is for setup and recovery.
+The loader checks the snapshot checksum and skips a previously committed identical snapshot. Application searches use the read-only `app_user` login. The administrator login is for setup and recovery. See the [database acceptance report](reports/database_validation.md) and the [handover](reports/handover.md).
 
 ## Test restart and recovery
 
