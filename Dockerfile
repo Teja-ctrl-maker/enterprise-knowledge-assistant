@@ -10,7 +10,8 @@ RUN apt-get update \
 WORKDIR /app
 COPY requirements.txt ./requirements.txt
 COPY requirements-semantic.txt ./requirements-semantic.txt
-RUN python -m pip install --no-cache-dir -r requirements.txt -r requirements-semantic.txt
+RUN python -m pip install --no-cache-dir -r requirements.txt \
+    && python -m pip install --no-cache-dir -r requirements-semantic.txt
 
 COPY config ./config
 COPY database ./database
