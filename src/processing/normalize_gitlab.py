@@ -375,7 +375,9 @@ def run():
     for path, expected_hash in inputs.items():
         if sha256((ROOT / path).read_bytes()) != expected_hash:
             raise ValueError(f"Input changed during normalization: {path}")
-    with TemporaryDirectory(dir=ROOT / "data/processed", prefix=".phase3-") as scratch:
+    processed_dir = ROOT / "data/processed"
+    processed_dir.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=processed_dir, prefix=".phase3-") as scratch:
         staging = Path(scratch)
         verified_previous = dict(previous.get("outputs", {}))
         if previous:
