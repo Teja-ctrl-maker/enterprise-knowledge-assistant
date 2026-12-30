@@ -78,10 +78,54 @@ def initialize():
     env["GITLAB_VECTOR_MIGRATION_SHA256"] = hash_file(vector_migration)
     run("psql", "-X", "-w", "-q", "--set=ON_ERROR_STOP=1", f"--dbname={dsn}",
         "--file", str(vector_migration), env=env)
+    backup_and_replace_snapshot_if_requested()
     run(sys.executable, "-B", "src/database/load_gitlab.py", "load")
     run(sys.executable, "-B", "-m", "src.agents.actions", "setup")
     run(sys.executable, "-B", "src/database/load_gitlab.py", "verify")
     ensure_embeddings()
+
+
+def backup_and_replace_snapshot_if_requested():
+    if os.environ.get("RAILWAY_REPLACE_SNAPSHOT") != "1":
+        return
+
+    manifest = snapshot_variables()
+    dsn, env = connection("bootstrap_admin")
+    mismatch = subprocess.check_output(
+        ["psql", "-X", "-w", "-qAt", "--set=ON_ERROR_STOP=1",
+         f"--set=snapshot_id={manifest['snapshot_id']}",
+         f"--set=snapshot_hash={manifest['snapshot_sha256']}", f"--dbname={dsn}"],
+        input=(
+            "SELECT count(*) FROM enterprise.ingestion_runs "
+            "WHERE snapshot_id <> :'snapshot_id' "
+            "OR snapshot_sha256 <> :'snapshot_hash';\n"
+        ), cwd=ROOT, env=env, encoding="utf-8", timeout=30,
+    ).strip()
+    if mismatch == "0":
+        return
+
+    backup_dir = ROOT / "data/backups"
+    backup_dir.mkdir(parents=True, exist_ok=True)
+    backup_path = backup_dir / "railway_before_snapshot_replacement.dump"
+    if backup_path.exists():
+        raise RuntimeError("Snapshot replacement stopped: the safety backup path already exists")
+
+    run("pg_dump", "--no-password", "--format=custom", f"--dbname={dsn}",
+        f"--file={backup_path}", env=env, timeout=300)
+    try:
+        subprocess.run(
+            ["pg_restore", "--list", str(backup_path)], cwd=ROOT, env=env,
+            check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=60,
+        )
+    except (subprocess.SubprocessError, OSError):
+        raise RuntimeError("Snapshot replacement stopped: the PostgreSQL backup did not validate") from None
+
+    digest = hash_file(backup_path)
+    print(f"Verified PostgreSQL backup: {backup_path.relative_to(ROOT)} "
+          f"({backup_path.stat().st_size} bytes, sha256={digest})", flush=True)
+    run("psql", "-X", "-w", "-q", "--set=ON_ERROR_STOP=1", f"--dbname={dsn}",
+        "--file", "database/reset_phase_5.sql", env=env, timeout=120)
+    print("Cleared only the prior Phase 5 snapshot after backup verification", flush=True)
 
 
 def bootstrap_application_role():

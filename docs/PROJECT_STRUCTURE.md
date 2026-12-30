@@ -17,6 +17,7 @@ enterprise_knowledge_assistant/
 ├── database/
 │   ├── bootstrap.sh
 │   ├── load_phase_5.sql
+│   ├── reset_phase_5.sql
 │   ├── migrations/
 │   │   └── 001_gitlab_schema.sql
 │   ├── verify_phase_4.sql
@@ -185,7 +186,7 @@ tests/agents/test_workflow.py
 
 ## Railway deployment
 
-`Dockerfile` packages the Python workspace and PostgreSQL command-line client. `railway_start.py` initializes the persistent `/app/data` snapshot, creates restricted database roles, applies the schema, loads normalized records, checks the read-only app login, and starts the HTTP service. Railway variables carry the internal database URLs and browser password; none are stored in Git.
+`Dockerfile` packages the Python workspace and PostgreSQL command-line client. `railway_start.py` initializes the persistent `/app/data` snapshot, creates restricted database roles, applies the schema, loads normalized records, checks the read-only app login, and starts the HTTP service. When `RAILWAY_REPLACE_SNAPSHOT=1`, it first creates and validates a custom-format PostgreSQL backup under `data/backups/`, then runs `database/reset_phase_5.sql` before loading the new snapshot. The reset leaves workflow drafts and schema migration records intact. Railway variables carry the internal database URLs and browser password; none are stored in Git.
 
 The browser and CLI run the same orchestrator. Retrieval and controlled facts use the local knowledge database. Semantic model files are generated under the ignored model directory, and draft approvals live in the PostgreSQL workflow schema. The [orchestration design](ORCHESTRATION.md) maps responsibilities, data flow, and operational settings. The [validation report](../reports/orchestration_validation.md) records the measured results.
 
