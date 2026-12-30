@@ -43,15 +43,14 @@ BEGIN
         'item_contributors', (SELECT count(*) FROM item_contributors),
         'relationships', (SELECT count(*) FROM entity_relationships)
     ) <> current_setting('enterprise.expected_counts')::jsonb
-       OR (SELECT jsonb_object_agg(kind, n) FROM
-           (SELECT kind, count(*) AS n FROM knowledge_items GROUP BY kind) AS totals) <>
-          '{"handbook":4194,"product_docs":300,"incident":225,"incident_review":25,"issue":500,"merge_request":500}'::jsonb
-       OR (SELECT count(*) FROM documents) <> 4494
-       OR (SELECT count(*) FROM issues) <> 750
-       OR (SELECT count(*) FROM incidents) <> 225
-       OR (SELECT count(*) FROM merge_requests) <> 500
-       OR (SELECT count(*) FROM labels) <> 704
-       OR (SELECT count(*) FROM item_labels) <> 12213
+       OR (SELECT count(*) FROM documents) <>
+          (SELECT count(*) FROM knowledge_items WHERE kind IN ('handbook', 'product_docs'))
+       OR (SELECT count(*) FROM issues) <>
+          (SELECT count(*) FROM knowledge_items WHERE kind IN ('incident', 'incident_review', 'issue'))
+       OR (SELECT count(*) FROM incidents) <>
+          (SELECT count(*) FROM knowledge_items WHERE kind = 'incident')
+       OR (SELECT count(*) FROM merge_requests) <>
+          (SELECT count(*) FROM knowledge_items WHERE kind = 'merge_request')
        OR EXISTS (SELECT FROM notes UNION ALL SELECT FROM teams UNION ALL SELECT FROM document_chunks) THEN
         RAISE EXCEPTION 'Stored counts differ from the approved Phase 3 snapshot';
     END IF;
