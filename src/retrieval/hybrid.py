@@ -4,8 +4,8 @@ from collections import defaultdict
 import json
 import subprocess
 
-from src.database.load_gitlab import MANIFEST, ROOT, connection, hash_file
-from src.retrieval.embedding import MODEL_HASH, MODEL_ID, embed
+from src.database.load_gitlab import ROOT, connection
+from src.retrieval.embedding import MODEL_HASH, MODEL_ID, database_snapshot_hash, embed
 from src.retrieval.search_gitlab import NOTES_QUESTION, REFERENCE, query_database, render_evidence, search
 
 
@@ -15,7 +15,7 @@ def semantic_keys(question, *, kinds=None, excluded=(), project=None):
     vector = embed([question])[0]
     dsn, env = connection("app_user")
     env["GITLAB_VECTOR_REQUEST"] = json.dumps({
-        "model": MODEL_ID, "model_hash": MODEL_HASH, "snapshot_hash": hash_file(MANIFEST),
+        "model": MODEL_ID, "model_hash": MODEL_HASH, "snapshot_hash": database_snapshot_hash("app_user"),
         "query": "[" + ",".join(f"{item:.8g}" for item in vector) + "]",
         "kinds": kinds, "excluded": excluded, "project": project,
     })

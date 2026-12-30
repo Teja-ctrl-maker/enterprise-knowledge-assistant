@@ -11,7 +11,7 @@ import subprocess
 import sys
 from urllib.request import urlopen
 
-from src.database.load_gitlab import MANIFEST, NORMALIZED, ROOT, connection, hash_file, snapshot_variables
+from src.database.load_gitlab import ROOT, connection, hash_file
 
 
 REVISION = "1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
@@ -79,6 +79,31 @@ def embed(texts):
     return (mean / norm).tolist()
 
 
+def database_snapshot_hash(role="bootstrap_admin"):
+    dsn, env = connection(role)
+    command = ["psql", "-X", "-w", "-qAt", "--set=ON_ERROR_STOP=1", f"--dbname={dsn}"]
+    try:
+        exists = subprocess.run(
+            [*command, "--command=SELECT to_regclass('enterprise.ingestion_runs') IS NOT NULL"],
+            cwd=ROOT, env=env, capture_output=True, text=True, timeout=20,
+        )
+        if exists.returncode:
+            raise RuntimeError("Could not inspect the loaded PostgreSQL snapshot")
+        if exists.stdout.strip() != "t":
+            return None
+        result = subprocess.run(
+            [*command, "--command=SELECT CASE WHEN count(*) = 7 AND count(DISTINCT snapshot_id) = 1 "
+             "AND count(DISTINCT snapshot_sha256) = 1 THEN min(snapshot_sha256) ELSE '' END "
+             "FROM enterprise.ingestion_runs"],
+            cwd=ROOT, env=env, capture_output=True, text=True, timeout=20,
+        )
+    except (OSError, subprocess.SubprocessError):
+        raise RuntimeError("Could not inspect the loaded PostgreSQL snapshot") from None
+    if result.returncode:
+        raise RuntimeError("Could not inspect the loaded PostgreSQL snapshot")
+    return result.stdout.strip() or None
+
+
 LOAD_BEGIN = """
 \\set VERBOSITY terse
 \\set SHOW_CONTEXT never
@@ -122,35 +147,42 @@ COMMIT;
 
 def build_index():
     obtain_model()
-    manifest = snapshot_variables()
+    snapshot_hash = database_snapshot_hash()
+    if not snapshot_hash:
+        raise ValueError("PostgreSQL has no consistent loaded snapshot to index")
     dsn, env = connection("bootstrap_admin")
     env.update(GITLAB_EMBEDDING_MODEL=MODEL_ID, GITLAB_EMBEDDING_HASH=MODEL_HASH,
-               GITLAB_SNAPSHOT_HASH=manifest["snapshot_sha256"], GITLAB_VECTOR_MIGRATION_SHA256=hash_file(MIGRATION))
+               GITLAB_SNAPSHOT_HASH=snapshot_hash, GITLAB_VECTOR_MIGRATION_SHA256=hash_file(MIGRATION))
     command = ["psql", "-X", "-w", "-q", "--set=ON_ERROR_STOP=1", f"--dbname={dsn}"]
     subprocess.run([*command, "--file", str(MIGRATION)], cwd=ROOT, env=env, check=True)
-    source = ROOT / NORMALIZED / "items.jsonl"
-    source_hash = json.loads(MANIFEST.read_bytes())["outputs"][f"{NORMALIZED}/items.jsonl"]
+    result = subprocess.run(
+        ["psql", "-X", "-w", "-qAt", "--set=ON_ERROR_STOP=1", f"--dbname={dsn}",
+         "--command=SELECT jsonb_build_object('source_key',source_key,'content_hash',content_hash,"
+         "'title',title,'body',body)::text FROM enterprise.knowledge_items ORDER BY source_key"],
+        cwd=ROOT, env=env, capture_output=True, text=True, encoding="utf-8", timeout=120,
+    )
+    if result.returncode:
+        raise RuntimeError("Could not read the loaded snapshot for semantic indexing")
+    source_items = [json.loads(line) for line in result.stdout.splitlines() if line]
     batch, count = [], 0
     with subprocess.Popen(command, cwd=ROOT, env=env, stdin=subprocess.PIPE, text=True, encoding="utf-8") as process:
         try:
             process.stdin.write(LOAD_BEGIN)
             writer = csv.writer(process.stdin, lineterminator="\n")
-            with source.open(encoding="utf-8") as stream:
-                for line in stream:
-                    item = json.loads(line)
-                    # shortcut: one opening projection per item, switch to overlapping sections after measuring recall.
-                    text = ((item["title"] or "") + "\n" + (item["body"] or "")[:2400]).strip()
-                    if text:
-                        batch.append((item["source_key"], item["content_sha256"], text))
-                    if len(batch) == 32:
-                        count += write_vectors(writer, batch)
-                        batch.clear()
-                        if count % 512 == 0:
-                            print(f"Encoded {count} source projections", file=sys.stderr, flush=True)
+            for item in source_items:
+                # shortcut: one opening projection per item, switch to overlapping sections after measuring recall.
+                text = ((item["title"] or "") + "\n" + (item["body"] or "")[:2400]).strip()
+                if text:
+                    batch.append((item["source_key"], item["content_hash"], text))
+                if len(batch) == 32:
+                    count += write_vectors(writer, batch)
+                    batch.clear()
+                    if count % 512 == 0:
+                        print(f"Encoded {count} source projections", file=sys.stderr, flush=True)
             if batch:
                 count += write_vectors(writer, batch)
-            if hash_file(MANIFEST) != manifest["snapshot_sha256"] or hash_file(source) != source_hash:
-                raise ValueError("Phase 3 input changed during the embedding build")
+            if database_snapshot_hash() != snapshot_hash:
+                raise ValueError("PostgreSQL snapshot changed during the embedding build")
             process.stdin.write(LOAD_END.lstrip("\n"))
             process.stdin.close()
             if process.wait() != 0:
