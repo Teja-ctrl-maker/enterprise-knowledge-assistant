@@ -3,6 +3,7 @@
 import argparse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
+import os
 from threading import BoundedSemaphore
 
 from src.agents.contracts import UserRequest
@@ -36,7 +37,7 @@ class WorkspaceHandler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         if not self.host_is_local():
-            self.reply(403, {"error": "This workspace is available on loopback only."})
+            self.reply(403, {"error": "This workspace is not available at this address."})
         elif self.path in FILES:
             filename, content_type = FILES[self.path]
             self.send_payload(200, (ROOT / "frontend" / filename).read_bytes(), content_type)
@@ -48,7 +49,7 @@ class WorkspaceHandler(BaseHTTPRequestHandler):
     def do_POST(self):
         if (not self.host_is_local() or self.headers.get("Origin") not in self.server.origins
                 or self.headers.get_content_type() != "application/json"):
-            self.reply(403, {"error": "Requests must come from the local workspace."})
+            self.reply(403, {"error": "Requests must come from this workspace."})
             return
         if self.path not in {"/api/run", "/api/approve"}:
             self.reply(404, {"error": "Unknown route"})
@@ -80,20 +81,26 @@ class WorkspaceHandler(BaseHTTPRequestHandler):
 
 
 class WorkspaceServer(ThreadingHTTPServer):
-    def __init__(self, port):
-        super().__init__(("127.0.0.1", port), WorkspaceHandler)
+    def __init__(self, port, host="127.0.0.1", domain=None):
+        super().__init__((host, port), WorkspaceHandler)
         self.hosts = {f"127.0.0.1:{self.server_port}", f"localhost:{self.server_port}"}
         self.origins = {f"http://{host}" for host in self.hosts}
+        if domain:
+            self.hosts.add(domain)
+            self.origins.add(f"https://{domain}")
         self.workflow = Workflow()
         self.slots = BoundedSemaphore(3)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--port", type=int, default=8790)
+    # A hosting platform sets PORT and needs the server reachable from outside the container.
+    hosted_port = os.environ.get("PORT")
+    parser.add_argument("--port", type=int, default=int(hosted_port or 8790))
     args = parser.parse_args()
-    with WorkspaceServer(args.port) as server:
-        print(f"GitLab evidence workspace: http://127.0.0.1:{server.server_port}/", flush=True)
+    host = "0.0.0.0" if hosted_port else "127.0.0.1"
+    with WorkspaceServer(args.port, host, os.environ.get("RAILWAY_PUBLIC_DOMAIN")) as server:
+        print(f"GitLab evidence workspace listening on {host}:{server.server_port}", flush=True)
         server.serve_forever()
 
 
