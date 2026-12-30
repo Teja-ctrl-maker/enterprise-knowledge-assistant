@@ -4,6 +4,7 @@
 BEGIN;
 SELECT pg_advisory_xact_lock(hashtext('enterprise.vector_build'));
 SELECT set_config('enterprise.vector_migration_hash', :'migration_sha256', true) AS hash \gset
+CREATE EXTENSION IF NOT EXISTS vector WITH SCHEMA public;
 DO $$
 BEGIN
     IF EXISTS (SELECT FROM enterprise.schema_migrations WHERE version = 2

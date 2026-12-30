@@ -15,8 +15,13 @@ HANDBOOK_REVISION = "9ace3bdcc0443d33122a7fe10049c1d4306aceb7"
 HANDBOOK_URL = "https://gitlab.com/gitlab-com/content-sites/handbook"
 
 
-def run(*command, env=None):
-    subprocess.run(command, cwd=ROOT, env=env, check=True)
+def run(*command, env=None, **kwargs):
+    try:
+        subprocess.run(command, cwd=ROOT, env=env, check=True, **kwargs)
+    except (subprocess.SubprocessError, OSError) as error:
+        status = getattr(error, "returncode", None)
+        reason = f"exit status {status}" if status is not None else "execution error"
+        raise RuntimeError(f"Command {Path(command[0]).name!r} failed with {reason}") from None
 
 
 def wait_for_database():
@@ -96,8 +101,8 @@ def bootstrap_application_role():
         "GRANT USAGE ON SCHEMA public TO app_user;",
         "ALTER ROLE app_user IN DATABASE enterprise_knowledge SET default_transaction_read_only = on;",
     ))
-    subprocess.run(["psql", "-X", "-w", "-q", "--set=ON_ERROR_STOP=1", f"--dbname={dsn}"],
-                   input=sql + "\n", cwd=ROOT, env=env, text=True, check=True, timeout=15)
+    run("psql", "-X", "-w", "-q", "--set=ON_ERROR_STOP=1", f"--dbname={dsn}",
+        input=sql + "\n", env=env, text=True, timeout=15)
 
 
 def ensure_embeddings():
