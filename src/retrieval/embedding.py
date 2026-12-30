@@ -9,7 +9,6 @@ import os
 from pathlib import Path
 import subprocess
 import sys
-import tempfile
 from urllib.request import urlopen
 
 from src.database.load_gitlab import ROOT, connection, hash_file
@@ -41,15 +40,14 @@ def obtain_model():
             data = response.read(size + 1)
         if len(data) != size or sha256(data).hexdigest() != checksum:
             raise ValueError(f"Downloaded model checksum mismatch: {name}")
-        with tempfile.NamedTemporaryFile(dir=MODEL_ROOT, prefix=f".{path.name}.", delete=False) as output:
-            temporary_path = Path(output.name)
+        # Remove only an invalid cache artifact first; replacing it atomically
+        # would need another 23 MB, which the small Railway app volume may lack.
+        if path.exists():
+            path.unlink()
+        with path.open("xb") as output:
             output.write(data)
             output.flush()
             os.fsync(output.fileno())
-        try:
-            os.replace(temporary_path, path)
-        finally:
-            temporary_path.unlink(missing_ok=True)
 
 
 @lru_cache(maxsize=1)
