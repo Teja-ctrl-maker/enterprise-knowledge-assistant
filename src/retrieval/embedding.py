@@ -9,6 +9,7 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+import tempfile
 from urllib.request import urlopen
 
 from src.database.load_gitlab import ROOT, connection, hash_file
@@ -32,15 +33,23 @@ def obtain_model():
     for name, (size, checksum) in ARTIFACTS.items():
         path = MODEL_ROOT / Path(name).name
         if path.exists():
-            if hash_file(path) != checksum:
-                raise ValueError(f"Model artifact checksum mismatch: {path.name}")
-            continue
+            if hash_file(path) == checksum:
+                continue
+        # Persistent volumes can retain a partial download from an interrupted
+        # startup. Verify a fresh artifact before atomically replacing that cache.
         with urlopen(f"{REPO}/{name}", timeout=40) as response:
             data = response.read(size + 1)
         if len(data) != size or sha256(data).hexdigest() != checksum:
             raise ValueError(f"Downloaded model checksum mismatch: {name}")
-        with path.open("xb") as output:
+        with tempfile.NamedTemporaryFile(dir=MODEL_ROOT, prefix=f".{path.name}.", delete=False) as output:
+            temporary_path = Path(output.name)
             output.write(data)
+            output.flush()
+            os.fsync(output.fileno())
+        try:
+            os.replace(temporary_path, path)
+        finally:
+            temporary_path.unlink(missing_ok=True)
 
 
 @lru_cache(maxsize=1)
