@@ -5,6 +5,7 @@ import csv
 from functools import lru_cache
 from hashlib import sha256
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -16,7 +17,7 @@ from src.database.load_gitlab import MANIFEST, NORMALIZED, ROOT, connection, has
 REVISION = "1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
 REPO = f"https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2/resolve/{REVISION}"
 MODEL_ID = f"minilm-l6-v2:{REVISION}:avx2-prefix128"
-MODEL_ROOT = ROOT / "models/artifacts/minilm"
+MODEL_ROOT = Path(os.environ.get("GITLAB_MODEL_ROOT", ROOT / "models/artifacts/minilm"))
 MIGRATION = ROOT / "database/migrations/002_retrieval_vectors.sql"
 ARTIFACTS = {
     "tokenizer.json": (466247, "be50c3628f2bf5bb5e3a7f17b1f74611b2561a3a27eeab05e5aa30f411572037"),

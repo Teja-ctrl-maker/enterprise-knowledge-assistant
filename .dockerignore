@@ -1,0 +1,12 @@
+.git
+.venv
+.env
+data
+models/artifacts
+evaluation
+reports
+tests
+notebooks
+Try.code-workspace
+__pycache__
+*.py[cod]

@@ -47,6 +47,15 @@ def snapshot_variables():
 
 
 def connection(role, database="enterprise_knowledge"):
+    deployed_url = {
+        "bootstrap_admin": os.environ.get("DATABASE_URL"),
+        "app_user": os.environ.get("APP_DATABASE_URL"),
+        "workflow_runtime": os.environ.get("WORKFLOW_DATABASE_URL"),
+    }.get(role)
+    if deployed_url:
+        env = {key: value for key, value in os.environ.items() if not key.upper().startswith("PG")}
+        env.update(PGCLIENTENCODING="UTF8", PGCONNECT_TIMEOUT="10")
+        return deployed_url, env
     secret = {"app_user": "APP_DB_PASSWORD", "bootstrap_admin": "POSTGRES_ADMIN_PASSWORD",
               "workflow_runtime": "WORKFLOW_DB_PASSWORD"}[role]
     settings = dict(

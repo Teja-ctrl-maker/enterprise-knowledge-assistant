@@ -2,11 +2,14 @@
 
 ```text
 enterprise_knowledge_assistant/
+├── .dockerignore
 ├── .env.example
 ├── .gitattributes
 ├── .gitignore
 ├── .venv/
+├── Dockerfile
 ├── README.md
+├── railway_start.py
 ├── compose.yaml
 ├── requirements.txt
 ├── config/
@@ -179,6 +182,10 @@ src/
     search_gitlab.py
 tests/agents/test_workflow.py
 ```
+
+## Railway deployment
+
+`Dockerfile` packages the Python workspace and PostgreSQL command-line client. `railway_start.py` initializes the persistent `/app/data` snapshot, creates restricted database roles, applies the schema, loads normalized records, checks the read-only app login, and starts the HTTP service. Railway variables carry the internal database URLs and browser password; none are stored in Git.
 
 The browser and CLI run the same orchestrator. Retrieval and controlled facts use the local knowledge database. Semantic model files are generated under the ignored model directory, and draft approvals live in the PostgreSQL workflow schema. The [orchestration design](ORCHESTRATION.md) maps responsibilities, data flow, and operational settings. The [validation report](../reports/orchestration_validation.md) records the measured results.
 

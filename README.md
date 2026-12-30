@@ -44,6 +44,16 @@ Open the [local workspace](http://127.0.0.1:8790/). The CLI runs the same invest
 & '.venv/Scripts/python.exe' -B -m src.agents.workflow 'Investigate Secrets Manager outage #23353 and identify contributors'
 ```
 
+## Deploy on Railway
+
+The Railway app uses the same PostgreSQL schema and read-only search role as the local workspace. `Dockerfile` packages the Python workspace and PostgreSQL client. Run a pinned PostgreSQL 16 pgvector image as a private Railway service. Attach persistent Railway volumes to `/var/lib/postgresql/data` on PostgreSQL and `/app/data` on the app. The app volume also stores the verified MiniLM model under `/app/data/models/artifacts/minilm`.
+
+On its first start, `railway_start.py` waits for PostgreSQL, checks out the pinned public GitLab Handbook revision, runs the bounded public collection and normalization steps, applies database migrations, loads the snapshot, verifies the read-only application role, builds the pinned MiniLM vector index, and starts the workspace on Railway's `PORT`. The `/app/data` volume preserves the collected source snapshot across deploys. The app uses `APP_DATABASE_URL` for read-only retrieval and `WORKFLOW_DATABASE_URL` for isolated local draft storage.
+
+Set app service variable `GITLAB_MODEL_ROOT=/app/data/models/artifacts/minilm`. Set database service variables `POSTGRES_USER=bootstrap_admin`, `POSTGRES_DB=enterprise_knowledge`, `POSTGRES_PASSWORD`, and `POSTGRES_APP_PASSWORD`. Set app service variables `DATABASE_URL`, `APP_DATABASE_URL`, `WORKFLOW_DATABASE_URL`, `WORKFLOW_DB_PASSWORD`, `WORKSPACE_USERNAME`, and `WORKSPACE_PASSWORD` using Railway's private service references. Use separate generated passwords for admin, read-only search, draft storage, and browser access. The app creates restricted database roles during initialization and removes the admin URL from the serving process. `WORKSPACE_PASSWORD` must be at least 16 characters. Generate a Railway domain only after these values are present; the app accepts its Railway domain and requires HTTP Basic authentication for non-loopback access. The database stays private.
+
+The first deployment can take longer than an ordinary web build because it collects and verifies the approved GitLab snapshot before the health check passes. It needs outbound HTTPS to GitLab and persistent volume capacity for the pinned source files. Dataset files and secrets remain out of GitHub.
+
 To prepare the optional semantic and hybrid modes on another local checkout, install their separate dependencies and build the pinned embeddings.
 
 ```powershell

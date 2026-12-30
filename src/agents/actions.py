@@ -5,6 +5,7 @@ from base64 import b64encode
 from hashlib import pbkdf2_hmac, sha256
 from hmac import digest
 import json
+import os
 import re
 from secrets import token_bytes, token_hex
 import subprocess
@@ -35,9 +36,11 @@ def scram_verifier(password):
 
 def setup():
     path = ROOT / ".env"
-    values = dict(line.split("=", 1) for line in path.read_text(encoding="utf-8").splitlines()
-                  if line.strip() and not line.lstrip().startswith("#") and "=" in line)
-    password = values.get("WORKFLOW_DB_PASSWORD")
+    password = os.environ.get("WORKFLOW_DB_PASSWORD")
+    if password is None and path.is_file():
+        values = dict(line.split("=", 1) for line in path.read_text(encoding="utf-8").splitlines()
+                      if line.strip() and not line.lstrip().startswith("#") and "=" in line)
+        password = values.get("WORKFLOW_DB_PASSWORD")
     if password is None:
         password = token_hex(32)
         with path.open("a", encoding="ascii") as dotenv:
